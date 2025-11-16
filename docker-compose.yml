@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # 🐘 1. База данных PostgreSQL
+  db:
+    image: postgres:16-alpine
+    container_name: market-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: market_user
+      POSTGRES_PASSWORD: bmdm294ds1
+      POSTGRES_DB: market_db
+    ports:
+      # Ваш Python (config.py) повинен підключатися до порту 15432
+      - "15432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  # 📊 2. Grafana
+  grafana:
+    image: grafana/grafana-oss:latest
+    container_name: market-grafana
+    restart: unless-stopped
+
+    # <<< ОСЬ ВИПРАВЛЕННЯ >>>
+    # Цей блок вирішить вашу проблему з редиректом
+    environment:
+      # Повідомляємо Grafana її повну публічну HTTPS-адресу
+      - GF_SERVER_ROOT_URL=https://vildga.ddns.net/grafana
+
+    ports:
+      - "3000:3000" # Nginx підключається до цього порту
+    volumes:
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - db
+    networks:
+      - app-network
+
+# ----------------------------------------------------
+volumes:
+  postgres-data:
+  grafana-data:
+
+networks:
+  app-network:
